@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Tracker</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .filter-options {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        select, input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .progress-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 14px;
+            color: #6c757d;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .day-cell {
+            font-weight: 600;
+            background-color: #f8f9fa;
+        }
+        
+        .month-cell {
+            text-align: center;
+            font-weight: 600;
+            background-color: #e9ecef;
+        }
+        
+        .topic-cell {
+            min-width: 200px;
+        }
+        
+        .done-cell {
+            text-align: center;
+            width: 100px;
+        }
+        
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .completed {
+            background-color: #f0f9ff;
+        }
+        
+        .completed .topic-title {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+        
+        .month-header {
+            background-color: #dee2e6;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+            
+            th, td {
+                padding: 8px 10px;
+            }
+            
+            .topic-cell {
+                min-width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Learning Tracker</h1>
+            <p class="description">Track your progress through the 9-month Java DSA and Data Science curriculum. Mark topics as complete to monitor your advancement.</p>
+        </header>
+        
+        <div class="controls">
+            <div class="filter-options">
+                <div>
+                    <label for="month-filter">Filter by Month:</label>
+                    <select id="month-filter">
+                        <option value="all">All Months</option>
+                        <option value="1">Month 1</option>
+                        <option value="2">Month 2</option>
+                        <option value="3">Month 3</option>
+                        <option value="4">Month 4</option>
+                        <option value="5">Month 5</option>
+                        <option value="6">Month 6</option>
+                        <option value="7">Month 7</option>
+                        <option value="8">Month 8</option>
+                        <option value="9">Month 9</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="search">Search Topics:</label>
+                    <input type="text" id="search" placeholder="Enter topic name...">
+                </div>
+            </div>
+            
+            <div class="progress-summary">
+                <span id="completed-count">0</span> out of <span id="total-count">0</span> topics completed
+            </div>
+        </div>
+        
+        <div class="progress-container">
+            <h3>Overall Progress</h3>
+            <div class="progress-bar">
+                <div class="progress" id="overall-progress" style="width: 0%"></div>
+            </div>
+            <div class="progress-text">
+                <span>0%</span>
+                <span id="progress-percentage">0%</span>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table id="curriculum-table">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Month</th>
+                        <th>Java DSA</th>
+                        <th>Data Science</th>
+                        <th>Done?</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Table content will be generated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Parse the CSV data
+            const csvData = `Day,Month,Java DSA,Data Science,Done?
+1,1,Intro to Java, Setup, Syntax,Intro to Data Science & Python Setup,
+2,1,Variables, Data Types, Operators,Python Basics (Variables, Data Types),
+3,1,Conditionals (if-else, switch),Python Conditionals & Loops,
+4,1,Loops (for, while, do-while),Functions in Python,
+5,1,Functions & Methods (definition, calling),Lists & Tuples,
+6,1,Function Parameters & Return Types,Dictionaries & Sets,
+7,1,Practice Day (Basic Problems),Practice Day (Python Basics),
+8,1,Arrays Basics (1D),Numpy Basics (Arrays),
+9,1,Array Traversal & Problems,Numpy Operations,
+10,1,Array Searching (Linear, Binary),Pandas Basics (Series, DataFrame),
+11,1,Array Sorting (Bubble, Selection, Insertion),Pandas Operations (Indexing, Slicing),
+12,1,Strings Basics,Data Cleaning Basics,
+13,1,String Functions & Manipulation,Missing Values, Duplicates,
+14,1,Practice Day (Arrays & Strings),Practice Day (Numpy + Pandas),
+15,1,OOPs Basics (Class, Object),Matplotlib Basics,
+16,1,Constructors, 'this' keyword,Seaborn Basics,
+17,1,Encapsulation, Getters/Setters,Data Visualization Problems,
+18,1,Inheritance Basics,Descriptive Statistics,
+19,1,Polymorphism (Overloading/Overriding),Probability Basics,
+20,1,Abstraction (Abstract Classes, Interfaces),Distributions (Normal, Binomial, Poisson),
+21,1,Practice Day (OOPs Problems),Hypothesis Testing Basics,
+22,1,Recursion Basics,Practice Day (Stats + Viz),
+23,1,Recursion Problems (Factorial, Fibonacci),Linear Algebra (Vectors, Matrices),
+24,1,Recursion Problems (Array/Strings),Linear Algebra Operations,
+25,1,Backtracking Basics (Intro + Problems),Calculus Basics (Derivatives, Integrals),
+26,1,Revision Day,Revision Day,
+27,1,Practice Test (Month 1 Topics),Practice Test (Month 1 Topics),
+28,1,Mock Interview (Basic Java + DSA),Mock Interview (Python + Stats Basics),
+29,1,Extra Practice / Weak Topics,Extra Practice / Weak Topics,
+30,1,Monthly Review & Reflection,Monthly Review & Reflection,
+31,2,Arrays Advanced (2D Arrays Basics),Exploratory Data Analysis (EDA) - Basics,
+32,2,2D Arrays Problems (Matrix Traversal),EDA - Univariate Analysis,
+33,2,2D Arrays Problems (Searching/Rotation),EDA - Bivariate Analysis,
+34,2,ArrayList in Java,EDA - Correlation & Heatmaps,
+35,2,Practice Day (2D Arrays + ArrayList),Practice Day (EDA),
+36,2,Linked List Basics (Singly LL),Data Preprocessing - Scaling & Encoding,
+37,2,Insert & Delete in Singly Linked List,Feature Engineering - Handling Categorical,
+38,2,Search in Linked List,Feature Engineering - Handling Numerical,
+39,2,Problems on Linked List 1,Practice Day (Feature Engineering),
+40,2,Problems on Linked List 2,Intro to Machine Learning,
+41,2,Doubly Linked List Basics,Supervised vs Unsupervised Learning,
+42,2,Insert/Delete in DLL,ML Pipeline Basics,
+43,2,Circular Linked List Basics,Linear Regression - Theory,
+44,2,Problems on DLL & CLL,Linear Regression - Implementation,
+45,2,Practice Day (All Linked Lists),Evaluation Metrics - Regression,
+46,2,Stack Basics (Array Implementation),Practice Day (Regression),
+47,2,Stack using Linked List,Logistic Regression - Theory,
+48,2,Problems on Stacks (Balanced Paranthesis),Logistic Regression - Implementation,
+49,2,Stack Applications (Infix to Postfix),Evaluation Metrics - Classification,
+50,2,Practice Day (Stacks),Practice Day (Classification),
+51,2,Queue Basics (Array Implementation),Decision Trees - Theory,
+52,2,Queue using Linked List,Decision Trees - Implementation,
+53,2,Circular Queue,Random Forests - Theory,
+54,2,Priority Queue (Heap Intro),Random Forests - Implementation,
+55,2,Practice Day (Queues),Practice Day (Decision Trees + RF),
+56,2,Revision (Arrays, LL, Stacks, Queues),Revision (EDA + ML Basics),
+57,2,Practice Test (DSA Month 2 Topics),Practice Test (DS Month 2 Topics),
+58,2,Mock Interview (DSA Month 2),Mock Interview (DS Month 2),
+59,2,Extra Practice / Weak Topics,Extra Practice / Weak Topics,
+60,2,Monthly Review & Reflection,Monthly Review & Reflection,
+61,3,Introduction to Trees,Support Vector Machines (SVM) - Theory,
+62,3,Binary Tree Basics,Support Vector Machines (SVM) - Implementation,
+63,3,Tree Traversals (Preorder),Naive Bayes Classifier - Theory,
+64,3,Tree Traversals (Inorder),Naive Bayes Classifier - Implementation,
+65,3,Tree Traversals (Postorder & Level Order),K-Nearest Neighbors (KNN) - Theory,
+66,3,Problems on Traversals,K-Nearest Neighbors (KNN) - Implementation,
+67,3,Height and Depth of Tree,Unsupervised Learning - Intro,
+68,3,Count Nodes, Leaf Nodes,K-Means Clustering - Theory,
+69,3,Problems on Binary Tree,K-Means Clustering - Implementation,
+70,3,Binary Search Tree (BST) Basics,Hierarchical Clustering - Theory,
+71,3,Insert in BST,Hierarchical Clustering - Implementation,
+72,3,Delete in BST,DBSCAN Clustering - Theory,
+73,3,Search in BST,DBSCAN Clustering - Implementation,
+74,3,Problems on BST,Practice Day (Clustering),
+75,3,Practice Day (Binary Tree + BST),Dimensionality Reduction - Intro,
+76,3,Intro to Heaps (Min Heap, Max Heap),Principal Component Analysis (PCA),
+77,3,Heap Operations,Problems on PCA,
+78,3,Heap Applications (Priority Queue),t-SNE Theory,
+79,3,Problems on Heaps,Practice Day (PCA + t-SNE),
+80,3,Hashing Basics,Feature Selection Techniques,
+81,3,HashMap in Java,Feature Importance (Tree-based),
+82,3,Problems on HashMap,Chi-Square Test for Feature Selection,
+83,3,HashSet in Java,Practice Day (Feature Selection),
+84,3,Problems on HashSet,Revision (ML Algorithms Covered),
+85,3,Revision (Trees, Heaps, Hashing),Revision (ML Algorithms),
+86,3,Practice Test (Month 3 DSA),Practice Test (Month 3 DS),
+87,3,Mock Interview (Trees/Heaps/Hashing),Mock Interview (ML Algorithms),
+88,3,Extra Practice / Weak Topics,Extra Practice / Weak Topics,
+89,3,Contest Day (Mixed DSA Problems),Contest Day (Mini ML Hackathon),
+90,3,Monthly Review & Reflection,Monthly Review & Reflection,
+91,4,Graph Basics (Intro + Representation),Neural Networks Basics - Perceptron,
+92,4,Graph Representation (Adjacency Matrix/List),Activation Functions,
+93,4,Graph Traversal - BFS,Forward Propagation,
+94,4,Graph Traversal - DFS,Backward Propagation,
+95,4,Problems on BFS & DFS,Gradient Descent,
+96,4,Connected Components,Loss Functions,
+97,4,Cycle Detection in Graphs,Multi-layer Perceptron (MLP),
+98,4,Bipartite Graph Check,Practice Day (NN Basics),
+99,4,Topological Sorting,CNN Basics - Intro,
+100,4,Shortest Path (Dijkstra’s Algorithm),CNN Layers (Conv, Pooling, Flatten),
+101,4,Shortest Path (Bellman-Ford),CNN Implementation,
+102,4,Floyd-Warshall Algorithm,RNN Basics - Intro,
+103,4,Minimum Spanning Tree (Prim’s),RNN Implementation,
+104,4,Minimum Spanning Tree (Kruskal’s),LSTM Networks - Theory,
+105,4,Problems on Graphs,Practice Day (CNN + RNN),
+106,4,Trie Data Structure Basics,NLP Basics - Intro,
+107,4,Insert & Search in Trie,Text Preprocessing (Tokenization, Stopwords),
+108,4,Problems on Trie,Stemming & Lemmatization,
+109,4,Revision (Graphs + Tries),TF-IDF Representation,
+110,4,Practice Day (Graph + Trie Problems),Word Embeddings (Word2Vec, GloVe),
+111,4,Segment Trees Basics,Practice Day (NLP Basics),
+112,4,Segment Trees Queries (Range Sum),Intro to Time Series Analysis,
+113,4,Segment Trees Updates,Stationarity & Differencing,
+114,4,Problems on Segment Tree,ARIMA Model Basics,
+115,4,Fenwick Tree (Binary Indexed Tree),Time Series Forecasting Problems,
+116,4,Problems on Fenwick Tree,Practice Day (Time Series),
+117,4,Revision Day (Month 4 Topics),Revision Day (Month 4 Topics),
+118,4,Practice Test (Month 4 DSA),Practice Test (Month 4 DS),
+119,4,Mock Interview (Graphs/Tries/Segment Tree),Mock Interview (NN/NLP/Time Series),
+120,4,Monthly Review & Reflection,Monthly Review & Reflection,
+121,5,Dynamic Programming (DP) Intro,Big Data Basics - Hadoop,
+122,5,DP Problems (Fibonacci, Stairs),HDFS & MapReduce Concepts,
+123,5,DP Problems (Knapsack 0/1),Spark Basics,
+124,5,DP Problems (Unbounded Knapsack),Spark RDDs & DataFrames,
+125,5,DP Problems (Coin Change),Spark MLlib Intro,
+126,5,DP Problems (Longest Common Subsequence),ETL Pipelines - Basics,
+127,5,DP Problems (Longest Increasing Subsequence),Data Warehousing Concepts,
+128,5,DP Problems (Matrix Chain Multiplication),Data Lakes Concepts,
+129,5,DP Problems (Subset Sum, Partition),Practice Day (Big Data),
+130,5,DP Problems (Min Path Sum, Unique Paths),Cloud Basics - AWS/GCP/Azure,
+131,5,DP Problems (Edit Distance),Cloud Storage & Databases,
+132,5,DP Problems (Word Break),Cloud Compute Services,
+133,5,DP Problems (Palindrome Partitioning),ML on Cloud (AWS Sagemaker/AI Platform),
+134,5,DP Problems (Wildcard Matching),Practice Day (Cloud + Big Data),
+135,5,Practice Day (Core DP Problems),SQL Basics - SELECT, WHERE,
+136,5,Advanced SQL (GROUP BY, HAVING),Joins in SQL (INNER, OUTER, LEFT, RIGHT),
+137,5,Window Functions in SQL,Subqueries & CTEs,
+138,5,SQL Interview Questions,Practice Day (SQL),
+139,5,Revision (DP Part 1 + SQL),Revision (SQL + Big Data),
+140,5,Practice Day (DP + SQL),Practice Day (Big Data + Cloud),
+141,5,Backtracking Problems (N-Queens),Deep Dive - Data Pipelines,
+142,5,Backtracking Problems (Rat in Maze),Case Study - End-to-End Pipeline,
+143,5,Backtracking Problems (Sudoku Solver),Practice Day (Pipeline),
+144,5,Revision (Backtracking),Revision (Pipeline + SQL),
+145,5,Practice Test (Month 5 DSA),Practice Test (Month 5 DS),
+146,5,Mock Interview (DP/Backtracking),Mock Interview (SQL + Big Data),
+147,5,Extra Practice / Weak Topics,Extra Practice / Weak Topics,
+148,5,Contest Day (Mixed DSA),Contest Day (SQL + ML Hackathon),
+149,5,Project Building - DSA Mini Project,Project Building - Data Pipeline Mini Project,
+150,5,Monthly Review & Reflection,Monthly Review & Reflection,
+151,6,Advanced Graph Problems (MST, Shortest Path),Feature Engineering - Advanced,
+152,6,Dijkstra & Bellman-Ford Problems,Feature Selection Techniques,
+153,6,Floyd-Warshall Algorithm,Handling Imbalanced Data,
+154,6,Prim & Kruskal MST Problems,Dimensionality Reduction - PCA,
+155,6,Graph Coloring Problems,t-SNE & UMAP,
+156,6,Practice Day (Graph Advanced),Practice Day (Feature Engineering + Dimensionality Reduction),
+157,6,Dynamic Programming Advanced Problems (DP on Grids),Ensemble Methods - Bagging,
+158,6,DP on Trees,Ensemble Methods - Boosting,
+159,6,DP on Strings,Random Forests Implementation,
+160,6,DP + Backtracking Combined Problems,XGBoost, LightGBM Basics,
+161,6,Practice Day (DP Advanced),Practice Day (Ensemble Models),
+162,6,Practice Contest Day (Graphs + DP),Practice Contest Day (ML Models),
+163,6,System Design Basics - Load Balancing,Feature Engineering for ML Models,
+164,6,System Design Basics - Caching,Data Preprocessing Pipelines,
+165,6,System Design Basics - Database Scaling,Hyperparameter Tuning Techniques,
+166,6,System Design Basics - Sharding,Model Evaluation & Validation,
+167,6,Practice Day (System Design Basics),Practice Day (Hyperparameter Tuning),
+168,6,Revision (DP + Graphs + System Design),Revision (Ensemble + Feature Eng),
+169,6,Practice Test (Month 6 DSA),Practice Test (Month 6 DS),
+170,6,Mock Interview (DP + Graphs + System Design),Mock Interview (ML Models + Feature Eng),
+171,6,Extra Practice / Weak Topics,Extra Practice / Weak Topics,
+172,6,Contest Day (Mixed DSA),Contest Day (ML Hackathon),
+173,6,Project Building - DSA Mini Project,Project Building - ML Mini Project,
+174,6,Project Enhancement - DP + Graphs,Project Enhancement - Ensemble + Feature Eng,
+175,6,Revision Day (Month 6 Topics),Revision Day (Month 6 Topics),
+176,6,Practice Day (Mixed DSA),Practice Day (ML Models),
+177,6,Mock Test (DSA + ML),Mock Test (DSA + ML),
+178,6,Extra Practice / Weak Topics,Extra Practice / Weak Topics,
+179,6,Contest Day (Mixed DSA),Contest Day (ML Hackathon),
+180,6,Monthly Review & Reflection,Monthly Review & Reflection,
+181,7,System Design - Microservices Architecture,Time Series Analysis - Introduction,
+182,7,System Design - API Design,Time Series - Stationarity & Differencing,
+183,7,System Design - Database Design,Time Series - ARIMA Model,
+184,7,System Design - Caching & Scaling,Time Series - Forecasting Problems,
+185,7,System Design - Load Balancing,Practice Day (Time Series),
+186,7,System Design - Messaging Queues,NLP Basics - Text Preprocessing,
+187,7,System Design - Event-Driven Architecture,NLP - Stemming & Lemmatization,
+188,7,System Design - Practice Problems,NLP - TF-IDF & Word Embeddings,
+189,7,Revision (System Design Basics),Practice Day (NLP Basics),
+190,7,Practice Test (System Design),Practice Test (Time Series + NLP),
+191,7,Mock Interview (System Design),Mock Interview (Time Series + NLP),
+192,7,Extra Practice / Weak Topics,Extra Practice / Weak Topics,
+193,7,Contest Day (System Design),Contest Day (Time Series + NLP),
+194,7,Project - System Design Mini Project,Project - Time Series Mini Project,
+195,7,Project Enhancement - System Design,Project Enhancement - NLP Mini Project,
+196,7,Advanced Graph Problems (Network Flow, Bridges & Articulation),Practice Day (Advanced ML Concepts),
+197,7,Advanced DP Problems (State Compression, Bitmask DP),Ensemble & Feature Engineering Practice,
+198,7,Practice Day (Advanced DSA Problems),Practice Day (ML + Time Series),
+199,7,Revision (Graphs + DP + System Design),Revision (Time Series + NLP),
+200,7,Practice Test (Month 7 DSA),Practice Test (Month 7 DS),
+201,7,Mock Interview (Advanced DSA),Mock Interview (Advanced ML + NLP),
+202,7,Extra Practice / Weak Topics,Extra Practice / Weak Topics,
+203,7,Contest Day (Mixed DSA),Contest Day (ML Hackathon),
+204,7,Project - Final DSA Integration,Project - Final ML Integration,
+205,7,Revision Day (Month 7 Topics),Revision Day (Month 7 Topics),
+206,7,Practice Day (Mixed DSA),Practice Day (ML Models),
+207,7,Mock Test (DSA + ML),Mock Test (DSA + ML),
+208,7,Extra Practice / Weak Topics,Extra Practice / Weak Topics,
+209,7,Contest Day (Mixed DSA),Contest Day (ML Hackathon),
+210,7,Monthly Review & Reflection,Monthly Review & Reflection,
+211,8,Advanced System Design - Distributed Systems,Deep Learning Basics - Introduction,
+212,8,System Design - CAP Theorem,CNN Basics - Convolution Layer,
+213,8,System Design - Consistency & Partitioning,CNN - Pooling & Flatten Layers,
+214,8,System Design - Scalability Patterns,CNN - Model Implementation,
+215,8,System Design - Caching Strategies,RNN Basics - Sequence Data,
+216,8,System Design - Event Sourcing,RNN - LSTM Networks,
+217,8,System Design - Message Queues,Practice Day (CNN + RNN),
+218,8,System Design - Microservices Challenges,NLP Advanced - Transformers Introduction,
+219,8,System Design - Fault Tolerance,NLP Advanced - Attention & BERT,
+220,8,Revision (Advanced System Design),Practice Day (Transformers),
+221,8,Practice Test (System Design Advanced),Practice Test (Deep Learning + NLP),
+222,8,Mock Interview (Advanced System Design),Mock Interview (Deep Learning + NLP),
+223,8,Extra Practice / Weak Topics,Extra Practice / Weak Topics,
+224,8,Contest Day (System Design Advanced),Contest Day (Deep Learning + NLP),
+225,8,Project - Advanced System Design Integration,Project - CNN + RNN Mini Project,
+226,8,Project Enhancement - System Design,Project Enhancement - Transformers Project,
+227,8,Graph DP Problems,Practice Day (Advanced ML Techniques),
+228,8,Advanced DP Problems (Tree DP, Grid DP),Practice Day (Deep Learning + Feature Engineering),
+229,8,Practice Day (Graph + DP Problems),Revision (Deep Learning + NLP),
+230,8,Revision (Graphs + DP + System Design),Practice Day (Advanced ML Techniques),
+231,8,Practice Test (Month 8 DSA),Practice Test (Month 8 DS),
+232,8,Mock Interview (Advanced DSA),Mock Interview (Advanced ML + DL),
+233,8,Extra Practice / Weak Topics,Extra Practice / Weak Topics,
+234,8,Contest Day (Mixed DSA),Contest Day (Deep Learning Hackathon),
+235,8,Project - Final DSA Integration,Project - Deep Learning Integration,
+236,8,Revision Day (Month 8 Topics),Revision Day (Month 8 Topics),
+237,8,Practice Day (Mixed DSA),Practice Day (Deep Learning Models),
+238,8,Mock Test (DSA + DL),Mock Test (DSA + DL),
+239,8,Extra Practice / Weak Topics,Extra Practice / Weak Topics,
+240,8,Monthly Review & Reflection,Monthly Review & Reflection,
+241,9,Final Revision (All DSA Topics),Final Revision (All DS Topics),
+242,9,Practice Contest (Mixed DSA),Practice Contest (ML + DL),
+243,9,Mock Interview (DSA),Mock Interview (DS + ML),
+244,9,Extra Practice / Weak Topics,Extra Practice / Weak Topics,
+245,9,Project - Final DSA Integration,Project - Capstone ML Project,
+246,9,Project Enhancement - DSA,Project Enhancement - Capstone ML Project,
+247,9,Revision (System Design + DP + Graphs),Revision (Deep Learning + NLP + ML),
+248,9,Practice Day (Mixed DSA),Practice Day (Capstone ML Project),
+249,9,Mock Test (DSA + ML),Mock Test (DSA + ML),
+250,9,Extra Practice / Weak Topics,Extra Practice / Weak Topics,
+251,9,Contest Day (Mixed DSA),Contest Day (ML + DL Hackathon),
+252,9,Final Mock Interview (DSA),Final Mock Interview (ML + DL),
+253,9,Practice Day (Weak Topics),Practice Day (Weak Topics),
+254,9,Revision Day (Full Roadmap),Revision Day (Full Roadmap),
+255,9,Project - Final Integration & Testing,Project - Final Capstone Presentation,
+256,9,Practice Test (Full DSA),Practice Test (Full ML + DL),
+257,9,Mock Interview (Full DSA),Mock Interview (Full ML + DL),
+258,9,Extra Practice / Weak Topics,Extra Practice / Weak Topics,
+259,9,Final Mock Interview (DSA + System Design),Final Mock Interview (ML + DS),
+260,9,Final Mock Interview (DSA + System Design),Final Mock Interview (ML + DS),`;
+
+            // Parse CSV into an array of objects
+            const rows = csvData.split('\n');
+            const headers = rows[0].split(',');
+            const data = [];
+            
+            for (let i = 1; i < rows.length; i++) {
+                const values = rows[i].split(',');
+                if (values.length === headers.length) {
+                    const obj = {};
+                    for (let j = 0; j < headers.length; j++) {
+                        obj[headers[j]] = values[j];
+                    }
+                    data.push(obj);
+                }
+            }
+
+            // Initialize completed topics from localStorage or empty object
+            let completedTopics = JSON.parse(localStorage.getItem('completedTopics')) || {};
+            
+            // Render the table
+            const tableBody = document.querySelector('#curriculum-table tbody');
+            
+            function renderTable(filteredData = data) {
+                tableBody.innerHTML = '';
+                let currentMonth = null;
+                
+                filteredData.forEach((row, index) => {
+                    // Add month header if month changes
+                    if (row.Month !== currentMonth) {
+                        currentMonth = row.Month;
+                        const monthHeaderRow = document.createElement('tr');
+                        monthHeaderRow.classList.add('month-header');
+                        monthHeaderRow.innerHTML = `
+                            <td colspan="5">Month ${currentMonth}</td>
+                        `;
+                        tableBody.appendChild(monthHeaderRow);
+                    }
+                    
+                    const tr = document.createElement('tr');
+                    const rowId = `row-${index}`;
+                    
+                    // Check if both topics are completed
+                    const javaCompleted = completedTopics[`java-${index}`] || false;
+                    const dsCompleted = completedTopics[`ds-${index}`] || false;
+                    const allCompleted = javaCompleted && dsCompleted;
+                    
+                    if (allCompleted) {
+                        tr.classList.add('completed');
+                    }
+                    
+                    tr.innerHTML = `
+                        <td class="day-cell">${row.Day}</td>
+                        <td class="month-cell">${row.Month}</td>
+                        <td class="topic-cell">
+                            <span class="topic-title">${row['Java DSA']}</span>
+                            <input type="checkbox" class="checkbox java-checkbox" data-id="java-${index}" ${javaCompleted ? 'checked' : ''}>
+                        </td>
+                        <td class="topic-cell">
+                            <span class="topic-title">${row['Data Science']}</span>
+                            <input type="checkbox" class="checkbox ds-checkbox" data-id="ds-${index}" ${dsCompleted ? 'checked' : ''}>
+                        </td>
+                        <td class="done-cell">
+                            <input type="checkbox" class="checkbox row-checkbox" data-id="${index}" ${allCompleted ? 'checked' : ''}>
+                        </td>
+                    `;
+                    
+                    tableBody.appendChild(tr);
+                });
+                
+                // Add event listeners to checkboxes
+                document.querySelectorAll('.java-checkbox, .ds-checkbox').forEach(checkbox => {
+                    checkbox.addEventListener('change', function() {
+                        const id = this.getAttribute('data-id');
+                        completedTopics[id] = this.checked;
+                        localStorage.setItem('completedTopics', JSON.stringify(completedTopics));
+                        updateProgress();
+                        renderTable(); // Re-render to update row completion status
+                    });
+                });
+                
+                document.querySelectorAll('.row-checkbox').forEach(checkbox => {
+                    checkbox.addEventListener('change', function() {
+                        const index = this.getAttribute('data-id');
+                        completedTopics[`java-${index}`] = this.checked;
+                        completedTopics[`ds-${index}`] = this.checked;
+                        localStorage.setItem('completedTopics', JSON.stringify(completedTopics));
+                        updateProgress();
+                        renderTable(); // Re-render to update individual checkboxes
+                    });
+                });
+                
+                updateProgress();
+            }
+            
+            // Update progress bar and counters
+            function updateProgress() {
+                const totalTopics = data.length * 2; // Each day has 2 topics
+                let completedCount = 0;
+                
+                for (const key in completedTopics) {
+                    if (completedTopics[key]) {
+                        completedCount++;
+                    }
+                }
+                
+                const percentage = totalTopics > 0 ? Math.round((completedCount / totalTopics) * 100) : 0;
+                
+                document.getElementById('completed-count').textContent = completedCount;
+                document.getElementById('total-count').textContent = totalTopics;
+                document.getElementById('progress-percentage').textContent = `${percentage}%`;
+                document.getElementById('overall-progress').style.width = `${percentage}%`;
+            }
+            
+            // Filter functionality
+            document.getElementById('month-filter').addEventListener('change', function() {
+                const month = this.value;
+                let filteredData;
+                
+                if (month === 'all') {
+                    filteredData = data;
+                } else {
+                    filteredData = data.filter(row => row.Month === month);
+                }
+                
+                renderTable(filteredData);
+            });
+            
+            // Search functionality
+            document.getElementById('search').addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const monthFilter = document.getElementById('month-filter').value;
+                
+                let filteredData = data;
+                
+                if (monthFilter !== 'all') {
+                    filteredData = data.filter(row => row.Month === monthFilter);
+                }
+                
+                if (searchTerm) {
+                    filteredData = filteredData.filter(row => 
+                        row['Java DSA'].toLowerCase().includes(searchTerm) || 
+                        row['Data Science'].toLowerCase().includes(searchTerm)
+                    );
+                }
+                
+                renderTable(filteredData);
+            });
+            
+            // Initial render
+            renderTable();
+        });
+    </script>
+</body>
+</html>
